@@ -1,0 +1,131 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #10091c;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-container {
+    text-align: center;
+    width: 90%;
+    max-width: 430px;
+    padding: 30px 20px;
+}
+
+h1 {
+    color: #d9a7ff;
+    font-size: 28px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px #a855f7;
+}
+
+.subtitle {
+    color: #a99ab9;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.status {
+    margin: 30px 0 20px;
+    color: #c084fc;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0 0 10px #a855f7;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    background: #211333;
+    border: 2px solid #663399;
+    border-radius: 14px;
+    color: #e9d5ff;
+    font-size: 55px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 10px #542080;
+    transition: 0.2s;
+}
+
+.cell:hover {
+    background: #35204d;
+    border-color: #c084fc;
+    box-shadow: 0 0 20px #a855f7;
+}
+
+.cell.x {
+    color: #d8a5ff;
+    text-shadow: 0 0 15px #b44dff;
+}
+
+.cell.o {
+    color: #67e8f9;
+    text-shadow: 0 0 15px #22d3ee;
+}
+
+.score {
+    display: flex;
+    justify-content: space-around;
+    margin: 30px 0;
+}
+
+.score div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.score div:first-child {
+    color: #d8a5ff;
+}
+
+.score div:last-child {
+    color: #67e8f9;
+}
+
+.score strong {
+    font-size: 25px;
+}
+
+.restart-btn {
+    background: #8b35c9;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 15px #8b35c9;
+    transition: 0.2s;
+}
+
+.restart-btn:hover {
+    background: #a855f7;
+    transform: scale(1.05);
+}
+
+.footer {
+    color: #756582;
+    font-size: 12px;
+    margin-top: 30px;
+}
+
+@media (max-width: 700px) {
+    h1 {
+        font-size: 23px;
+    }
+}

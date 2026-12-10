@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Tic Tac Toe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="game-container">
+
+        <h1>NEON TIC TAC TOE</h1>
+        <p class="subtitle">The ultimate X vs O battle</p>
+
+        <div class="status" id="status">
+            Player X's Turn
+        </div>
+
+        <div class="board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+
+        <div class="score">
+            <div>
+                <span>PLAYER X</span>
+                <strong id="scoreX">0</strong>
+            </div>
+
+            <div>
+                <span>PLAYER O</span>
+                <strong id="scoreO">0</strong>
+            </div>
+        </div>
+
+        <button id="restart" class="restart-btn">
+            RESTART GAME
+        </button>
+
+        <p class="footer">Designed for the brave.</p>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
