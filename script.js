@@ -1,297 +1,409 @@
 
-const scenes = {
-  bookshop: {
-    title: "The Bookshop",
-    number: "LOCATION 01",
-    description: "A little shop full of forgotten stories.",
-    weather: "🕯️ Warm and quiet",
-    className: "scene-bookshop",
-    objects: [
-      {
-        id: "book",
-        emoji: "📖",
-        name: "Old Book",
-        x: 25,
-        y: 58,
-        message: "You found an old book. Someone wrote inside: The best stories are the ones we live."
-      },
-      {
-        id: "key",
-        emoji: "🗝️",
-        name: "Golden Key",
-        x: 76,
-        y: 43,
-        message: "A tiny golden key! I wonder which door it belongs to..."
-      }
-    ]
-  },
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
 
-  street: {
-    title: "The Old Street",
-    number: "LOCATION 02",
-    description: "Rain falls softly on the empty streets.",
-    weather: "🌧️ Rainy night",
-    className: "scene-street",
-    objects: [
-      {
-        id: "umbrella",
-        emoji: "☂️",
-        name: "Lost Umbrella",
-        x: 25,
-        y: 62,
-        message: "A forgotten umbrella. Perhaps someone will come back for it."
-      },
-      {
-        id: "letter",
-        emoji: "💌",
-        name: "Little Letter",
-        x: 75,
-        y: 53,
-        message: "A letter addressed to nobody. It says: I hope you find your way home."
-      }
-    ]
-  },
+const W = canvas.width;
+const H = canvas.height;
+const TILE = 48;
 
-  cafe: {
-    title: "The Little Café",
-    number: "LOCATION 03",
-    description: "Coffee, old jazz and warm little lights.",
-    weather: "☕ Cozy evening",
-    className: "scene-cafe",
-    objects: [
-      {
-        id: "coffee",
-        emoji: "☕",
-        name: "Warm Coffee",
-        x: 27,
-        y: 59,
-        message: "A cup of coffee, still warm. The perfect companion for a long night."
-      },
-      {
-        id: "vinyl",
-        emoji: "🎵",
-        name: "Old Record",
-        x: 75,
-        y: 58,
-        message: "An old jazz record. Its label reads: For rainy evenings."
-      }
-    ]
-  },
+ctx.imageSmoothingEnabled = false;
 
-  garden: {
-    title: "The Secret Garden",
-    number: "LOCATION 04",
-    description: "A quiet garden hidden behind the old shop.",
-    weather: "🌙 Moonlit night",
-    className: "scene-garden",
-    objects: [
-      {
-        id: "flower",
-        emoji: "🌷",
-        name: "Moonflower",
-        x: 25,
-        y: 62,
-        message: "A little flower that opens under the moonlight. How lovely."
-      },
-      {
-        id: "star",
-        emoji: "⭐",
-        name: "Fallen Star",
-        x: 75,
-        y: 42,
-        message: "You found a tiny glowing star. Make a wish!"
-      }
-    ]
-  }
+const map = [
+  "####################",
+  "#....T......T......#",
+  "#..T...............#",
+  "#......####........#",
+  "#......#..#....T...#",
+  "#......#..#........#",
+  "#..T...#..#........#",
+  "#......####........#",
+  "#..............T...#",
+  "#....T.............#",
+  "#.............T....#",
+  "####################"
+];
+
+const player = {
+  x: 120,
+  y: 120,
+  size: 25,
+  speed: 3,
+  direction: "down",
+  moving: false,
+  frame: 0
 };
 
-// Page elements
-const scene = document.getElementById("scene");
-const hotspots = document.getElementById("hotspots");
-const sceneTitle = document.getElementById("sceneTitle");
-const sceneNumber = document.getElementById("sceneNumber");
-const sceneDescription = document.getElementById("sceneDescription");
-const weather = document.getElementById("weather");
-const dialogueText = document.getElementById("dialogueText");
-const inventory = document.getElementById("inventory");
-const itemCount = document.getElementById("itemCount");
+const keys = {};
 
-const journalModal = document.getElementById("journalModal");
+const items = [
+  { x: 360, y: 170, emoji: "🗝️", name: "Golden Key", found: false },
+  { x: 650, y: 365, emoji: "📖", name: "Old Book", found: false },
+  { x: 790, y: 120, emoji: "⭐", name: "Fallen Star", found: false }
+];
+
+const journal = [];
+
+let message = "The rain has just stopped. Something is waiting for you tonight.";
+let lastMessage = "";
+let lastMessageTime = 0;
+
+const locationName = document.getElementById("locationName");
+const dialogueText = document.getElementById("dialogueText");
+const questCount = document.getElementById("questCount");
+const questText = document.getElementById("questText");
+const inventoryItems = document.getElementById("inventoryItems");
+const interactionHint = document.getElementById("interactionHint");
+
+const modal = document.getElementById("journalModal");
 const journalEntries = document.getElementById("journalEntries");
 
-let foundItems = [];
+const rand = (min, max) => Math.random() * (max - min) + min;
 
-// Load saved progress
-try {
-  const saved = JSON.parse(
-    localStorage.getItem("midnightFoundItems") || "[]"
+function tileAt(x, y) {
+  const col = Math.floor(x / TILE);
+  const row = Math.floor(y / TILE);
+
+  if (row < 0 || row >= map.length) return "#";
+  if (col < 0 || col >= map[row].length) return "#";
+
+  return map[row][col];
+}
+
+function blocked(x, y) {
+  const r = player.size / 2;
+
+  return (
+    tileAt(x - r, y - r) === "#" ||
+    tileAt(x + r, y - r) === "#" ||
+    tileAt(x - r, y + r) === "#" ||
+    tileAt(x + r, y + r) === "#"
   );
+}
 
-  if (Array.isArray(saved)) {
-    foundItems = saved;
+function drawGround() {
+  for (let row = 0; row < map.length; row++) {
+    for (let col = 0; col < map[row].length; col++) {
+      const x = col * TILE;
+      const y = row * TILE;
+      const wall = map[row][col] === "#";
+
+      ctx.fillStyle = wall ? "#29232d" : "#51404a";
+      ctx.fillRect(x, y, TILE, TILE);
+
+      if (!wall) {
+        ctx.fillStyle = "#65505a";
+        ctx.fillRect(x + 5, y + 6, 3, 3);
+
+        ctx.fillStyle = "#423740";
+        ctx.fillRect(x + 30, y + 29, 4, 3);
+
+        if ((row + col) % 4 === 0) {
+          ctx.fillStyle = "#79606a";
+          ctx.fillRect(x + 17, y + 17, 2, 2);
+        }
+      } else {
+        ctx.fillStyle = "#493747";
+        ctx.fillRect(x + 4, y + 5, 40, 4);
+
+        ctx.fillStyle = "#171620";
+        ctx.fillRect(x + 7, y + 33, 35, 5);
+      }
+    }
   }
-} catch (error) {
-  foundItems = [];
 }
 
-// Show a message
-function showMessage(message) {
-  dialogueText.textContent = message;
+function drawTrees() {
+  for (let row = 0; row < map.length; row++) {
+    for (let col = 0; col < map[row].length; col++) {
+      if (map[row][col] !== "T") continue;
+
+      const x = col * TILE + 24;
+      const y = row * TILE + 24;
+
+      ctx.fillStyle = "#49302c";
+      ctx.fillRect(x - 5, y + 5, 10, 25);
+
+      ctx.fillStyle = "#263c35";
+      ctx.fillRect(x - 18, y - 17, 36, 24);
+
+      ctx.fillStyle = "#365344";
+      ctx.fillRect(x - 13, y - 27, 26, 22);
+
+      ctx.fillStyle = "#50694b";
+      ctx.fillRect(x - 5, y - 24, 8, 7);
+    }
+  }
 }
 
-// Update collection
-function renderInventory() {
-  const allObjects = Object.values(scenes).flatMap(
-    current => current.objects
+function drawLanterns() {
+  const lanterns = [
+    [240, 150],
+    [570, 100],
+    [820, 420],
+    [430, 440]
+  ];
+
+  lanterns.forEach(([x, y]) => {
+    const glow = ctx.createRadialGradient(x, y, 2, x, y, 65);
+    glow.addColorStop(0, "rgba(255,195,110,.25)");
+    glow.addColorStop(1, "rgba(255,195,110,0)");
+
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 65, y - 65, 130, 130);
+
+    ctx.fillStyle = "#6b4834";
+    ctx.fillRect(x - 4, y - 18, 8, 22);
+
+    ctx.fillStyle = "#ffd38a";
+    ctx.fillRect(x - 5, y - 18, 10, 11);
+  });
+}
+
+function drawItems() {
+  items.forEach(item => {
+    if (item.found) return;
+
+    const bob = Math.sin(Date.now() / 250 + item.x) * 4;
+
+    ctx.font = "28px serif";
+    ctx.textAlign = "center";
+    ctx.shadowColor = "#e9c27e";
+    ctx.shadowBlur = 16;
+
+    ctx.fillText(item.emoji, item.x, item.y + bob);
+
+    ctx.shadowBlur = 0;
+  });
+}
+
+function drawPlayer() {
+  const x = player.x;
+  const y = player.y;
+  const bob = player.moving ? Math.sin(player.frame / 3) * 2 : 0;
+
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,.4)";
+  ctx.fillRect(x - 13, y + 10, 27, 7);
+
+  // Boots
+  ctx.fillStyle = "#30202b";
+  ctx.fillRect(x - 10, y + 9 + bob, 8, 8);
+  ctx.fillRect(x + 3, y + 9 - bob, 8, 8);
+
+  // Coat
+  ctx.fillStyle = "#72506a";
+  ctx.fillRect(x - 12, y - 6 + bob, 25, 20);
+
+  ctx.fillStyle = "#a17b86";
+  ctx.fillRect(x - 8, y - 5 + bob, 17, 12);
+
+  // Hair
+  ctx.fillStyle = "#34212b";
+  ctx.fillRect(x - 12, y - 24 + bob, 25, 22);
+
+  // Face
+  ctx.fillStyle = "#e8b99a";
+  ctx.fillRect(x - 8, y - 19 + bob, 17, 15);
+
+  // Hair details
+  ctx.fillStyle = "#34212b";
+  ctx.fillRect(x - 12, y - 24 + bob, 25, 6);
+  ctx.fillRect(x - 12, y - 15 + bob, 5, 12);
+
+  // Ribbon
+  ctx.fillStyle = "#bd7889";
+  ctx.fillRect(x + 5, y - 25 + bob, 7, 6);
+
+  // Eyes
+  ctx.fillStyle = "#38232a";
+  ctx.fillRect(x - 5, y - 13 + bob, 2, 2);
+  ctx.fillRect(x + 4, y - 13 + bob, 2, 2);
+}
+
+function drawRain() {
+  ctx.strokeStyle = "rgba(185,205,225,.28)";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i < 75; i++) {
+    const x = (i * 137 + Date.now() * .12) % W;
+    const y = (i * 83 + Date.now() * .28) % H;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 4, y + 10);
+    ctx.stroke();
+  }
+}
+
+function updatePlayer() {
+  let dx = 0;
+  let dy = 0;
+
+  if (keys.ArrowUp || keys.w) {
+    dy = -1;
+    player.direction = "up";
+  }
+
+  if (keys.ArrowDown || keys.s) {
+    dy = 1;
+    player.direction = "down";
+  }
+
+  if (keys.ArrowLeft || keys.a) {
+    dx = -1;
+    player.direction = "left";
+  }
+
+  if (keys.ArrowRight || keys.d) {
+    dx = 1;
+    player.direction = "right";
+  }
+
+  player.moving = dx !== 0 || dy !== 0;
+
+  if (player.moving) {
+    const length = Math.hypot(dx, dy);
+
+    dx = dx / length * player.speed;
+    dy = dy / length * player.speed;
+
+    if (!blocked(player.x + dx, player.y)) {
+      player.x += dx;
+    }
+
+    if (!blocked(player.x, player.y + dy)) {
+      player.y += dy;
+    }
+
+    player.frame++;
+  }
+}
+
+function nearbyItem() {
+  return items.find(item =>
+    !item.found &&
+    Math.hypot(player.x - item.x, player.y - item.y) < 55
   );
+}
 
-  const collected = allObjects.filter(
-    item => foundItems.includes(item.id)
-  );
+function interact() {
+  const item = nearbyItem();
 
-  itemCount.textContent = collected.length;
-
-  if (collected.length === 0) {
-    inventory.innerHTML =
-      '<span class="empty-inventory">Your pockets are waiting for little treasures...</span>';
+  if (!item) {
+    setMessage("There is nothing nearby to collect. Keep exploring!");
     return;
   }
 
-  inventory.innerHTML = collected.map(item =>
+  item.found = true;
+  journal.push(item);
+
+  setMessage("You discovered: " + item.name + "! ✨");
+
+  updateInventory();
+}
+
+function setMessage(text) {
+  message = text;
+  dialogueText.textContent = text;
+}
+
+function updateInventory() {
+  const found = journal.length;
+
+  questCount.textContent = found + " / 3";
+
+  if (found === 3) {
+    questText.textContent = "All treasures found! The night remembers you.";
+  } else {
+    questText.textContent = "Find the hidden treasures around the street.";
+  }
+
+  if (found === 0) {
+    inventoryItems.innerHTML =
+      '<span class="empty">Your pockets are empty...</span>';
+    return;
+  }
+
+  inventoryItems.innerHTML = journal.map(item =>
     `<span class="inventory-item">${item.emoji} ${item.name}</span>`
   ).join("");
 }
 
-// Collect an object
-function collectItem(item) {
-  if (foundItems.includes(item.id)) {
-    showMessage("You've already discovered this little treasure. ✨");
-    return;
-  }
+function drawHint() {
+  const item = nearbyItem();
 
-  foundItems.push(item.id);
-
-  try {
-    localStorage.setItem(
-      "midnightFoundItems",
-      JSON.stringify(foundItems)
-    );
-  } catch (error) {
-    // Progress will work during this session.
-  }
-
-  showMessage(item.message);
-  renderInventory();
-
-  const button = hotspots.querySelector(
-    `[aria-label="${item.name}"]`
-  );
-
-  if (button) {
-    button.classList.add("collected");
-    button.style.opacity = "0.45";
-  }
-
-  if (foundItems.length === 8) {
-    showMessage(
-      "You found all eight treasures! The night will remember you. ✨"
-    );
-  }
+  interactionHint.textContent = item
+    ? "SPACE : Collect " + item.name
+    : "WASD / ARROWS : Move  •  SPACE : Interact";
 }
 
-// Enter a location
-function enterScene(sceneId) {
-  const data = scenes[sceneId];
+function gameLoop() {
+  updatePlayer();
 
-  if (!data) return;
+  ctx.clearRect(0, 0, W, H);
 
-  scene.className = "scene " + data.className;
+  drawGround();
+  drawTrees();
+  drawLanterns();
+  drawItems();
+  drawPlayer();
+  drawRain();
 
-  sceneTitle.textContent = data.title;
-  sceneNumber.textContent = data.number;
-  sceneDescription.textContent = data.description;
-  weather.textContent = data.weather;
+  drawHint();
 
-  hotspots.innerHTML = "";
-
-  data.objects.forEach(item => {
-    const button = document.createElement("button");
-
-    button.className = "hotspot";
-    button.textContent = item.emoji;
-
-    button.style.left = item.x + "%";
-    button.style.top = item.y + "%";
-
-    button.setAttribute("aria-label", item.name);
-    button.title = item.name;
-
-    if (foundItems.includes(item.id)) {
-      button.style.opacity = "0.45";
-    }
-
-    button.addEventListener("click", () => {
-      collectItem(item);
-    });
-
-    hotspots.appendChild(button);
-  });
-
-  document.querySelectorAll(".location").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.scene === sceneId
-    );
-  });
-
-  showMessage(
-    data.title + " welcomes you. Take a look around..."
-  );
+  requestAnimationFrame(gameLoop);
 }
 
-// Travel buttons
-document.querySelectorAll(".location").forEach(button => {
-  button.addEventListener("click", () => {
-    enterScene(button.dataset.scene);
-  });
+window.addEventListener("keydown", event => {
+  const key = event.key.length === 1
+    ? event.key.toLowerCase()
+    : event.key;
+
+  if (
+    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)
+  ) {
+    event.preventDefault();
+  }
+
+  keys[key] = true;
+
+  if (event.code === "Space" && !event.repeat) {
+    interact();
+  }
+
+  if (event.key === "Escape") {
+    modal.classList.add("hidden");
+  }
 });
 
-// Open journal
+window.addEventListener("keyup", event => {
+  const key = event.key.length === 1
+    ? event.key.toLowerCase()
+    : event.key;
+
+  keys[key] = false;
+});
+
 document.getElementById("journalBtn").addEventListener("click", () => {
-  const allObjects = Object.values(scenes).flatMap(
-    current => current.objects
-  );
-
-  const collected = allObjects.filter(
-    item => foundItems.includes(item.id)
-  );
-
-  if (collected.length === 0) {
+  if (journal.length === 0) {
     journalEntries.innerHTML =
-      '<p class="journal-entry">Your adventure is just beginning. Go explore!</p>';
+      "<p class='journal-entry'>Your story is waiting to begin...</p>";
   } else {
-    journalEntries.innerHTML = collected.map(item =>
-      `<div class="journal-entry">
-        <strong>${item.emoji} ${item.name}</strong>
-        <p>${item.message}</p>
-      </div>`
+    journalEntries.innerHTML = journal.map(item =>
+      `<div class="journal-entry">${item.emoji} <strong>${item.name}</strong><p>A little treasure discovered during your midnight adventure.</p></div>`
     ).join("");
   }
 
-  journalModal.classList.remove("hidden");
+  modal.classList.remove("hidden");
 });
 
-// Close journal
 document.getElementById("closeJournal").addEventListener("click", () => {
-  journalModal.classList.add("hidden");
+  modal.classList.add("hidden");
 });
 
-journalModal.addEventListener("click", event => {
-  if (event.target === journalModal) {
-    journalModal.classList.add("hidden");
-  }
+canvas.addEventListener("click", () => {
+  canvas.focus();
 });
 
-// Start game
-renderInventory();
-enterScene("bookshop");
+updateInventory();
+gameLoop();
