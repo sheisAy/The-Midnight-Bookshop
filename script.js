@@ -11,14 +11,16 @@ const scenes = {
         id: "book",
         emoji: "📖",
         name: "Old Book",
-        x: 25, y: 58,
+        x: 25,
+        y: 58,
         message: "You found an old book. Someone wrote inside: The best stories are the ones we live."
       },
       {
         id: "key",
         emoji: "🗝️",
         name: "Golden Key",
-        x: 76, y: 43,
+        x: 76,
+        y: 43,
         message: "A tiny golden key! I wonder which door it belongs to..."
       }
     ]
@@ -35,14 +37,16 @@ const scenes = {
         id: "umbrella",
         emoji: "☂️",
         name: "Lost Umbrella",
-        x: 25, y: 62,
+        x: 25,
+        y: 62,
         message: "A forgotten umbrella. Perhaps someone will come back for it."
       },
       {
         id: "letter",
         emoji: "💌",
         name: "Little Letter",
-        x: 75, y: 53,
+        x: 75,
+        y: 53,
         message: "A letter addressed to nobody. It says: I hope you find your way home."
       }
     ]
@@ -59,14 +63,16 @@ const scenes = {
         id: "coffee",
         emoji: "☕",
         name: "Warm Coffee",
-        x: 27, y: 59,
+        x: 27,
+        y: 59,
         message: "A cup of coffee, still warm. The perfect companion for a long night."
       },
       {
         id: "vinyl",
         emoji: "🎵",
         name: "Old Record",
-        x: 75, y: 58,
+        x: 75,
+        y: 58,
         message: "An old jazz record. Its label reads: For rainy evenings."
       }
     ]
@@ -83,20 +89,23 @@ const scenes = {
         id: "flower",
         emoji: "🌷",
         name: "Moonflower",
-        x: 25, y: 62,
+        x: 25,
+        y: 62,
         message: "A little flower that opens under the moonlight. How lovely."
       },
       {
         id: "star",
         emoji: "⭐",
         name: "Fallen Star",
-        x: 75, y: 42,
+        x: 75,
+        y: 42,
         message: "You found a tiny glowing star. Make a wish!"
       }
     ]
   }
 };
 
+// Page elements
 const scene = document.getElementById("scene");
 const hotspots = document.getElementById("hotspots");
 const sceneTitle = document.getElementById("sceneTitle");
@@ -112,6 +121,7 @@ const journalEntries = document.getElementById("journalEntries");
 
 let foundItems = [];
 
+// Load saved progress
 try {
   const saved = JSON.parse(
     localStorage.getItem("midnightFoundItems") || "[]"
@@ -124,10 +134,12 @@ try {
   foundItems = [];
 }
 
+// Show a message
 function showMessage(message) {
   dialogueText.textContent = message;
 }
 
+// Update collection
 function renderInventory() {
   const allObjects = Object.values(scenes).flatMap(
     current => current.objects
@@ -150,6 +162,7 @@ function renderInventory() {
   ).join("");
 }
 
+// Collect an object
 function collectItem(item) {
   if (foundItems.includes(item.id)) {
     showMessage("You've already discovered this little treasure. ✨");
@@ -164,7 +177,7 @@ function collectItem(item) {
       JSON.stringify(foundItems)
     );
   } catch (error) {
-    // The game can still work without saved progress.
+    // Progress will work during this session.
   }
 
   showMessage(item.message);
@@ -180,10 +193,13 @@ function collectItem(item) {
   }
 
   if (foundItems.length === 8) {
-    showMessage("You found all eight treasures! The night will remember you. ✨");
+    showMessage(
+      "You found all eight treasures! The night will remember you. ✨"
+    );
   }
 }
 
+// Enter a location
 function enterScene(sceneId) {
   const data = scenes[sceneId];
 
@@ -203,6 +219,7 @@ function enterScene(sceneId) {
 
     button.className = "hotspot";
     button.textContent = item.emoji;
+
     button.style.left = item.x + "%";
     button.style.top = item.y + "%";
 
@@ -227,15 +244,19 @@ function enterScene(sceneId) {
     );
   });
 
-  showMessage(data.title + " welcomes you. Take a look around...");
+  showMessage(
+    data.title + " welcomes you. Take a look around..."
+  );
 }
 
+// Travel buttons
 document.querySelectorAll(".location").forEach(button => {
   button.addEventListener("click", () => {
     enterScene(button.dataset.scene);
   });
 });
 
+// Open journal
 document.getElementById("journalBtn").addEventListener("click", () => {
   const allObjects = Object.values(scenes).flatMap(
     current => current.objects
@@ -260,6 +281,7 @@ document.getElementById("journalBtn").addEventListener("click", () => {
   journalModal.classList.remove("hidden");
 });
 
+// Close journal
 document.getElementById("closeJournal").addEventListener("click", () => {
   journalModal.classList.add("hidden");
 });
@@ -270,5 +292,6 @@ journalModal.addEventListener("click", event => {
   }
 });
 
+// Start game
 renderInventory();
 enterScene("bookshop");
