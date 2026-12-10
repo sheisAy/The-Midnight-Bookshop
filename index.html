@@ -1,54 +1,83 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Tic Tac Toe</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Midnight Bookshop</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <main class="game">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">A LITTLE WORLD AFTER DARK</p>
+        <h1>The Midnight Bookshop</h1>
+      </div>
+      <button id="journalBtn" class="journal-button">✦ Journal</button>
+    </header>
 
-    <main class="game-container">
+    <section class="intro">
+      <span>☾</span>
+      <p>Take your time. There's no rush tonight.</p>
+    </section>
 
-        <h1>NEON TIC TAC TOE</h1>
-        <p class="subtitle">The ultimate X vs O battle</p>
-
-        <div class="status" id="status">
-            Player X's Turn
+    <section class="world">
+      <div class="scene-heading">
+        <div>
+          <p class="eyebrow" id="sceneNumber">LOCATION 01</p>
+          <h2 id="sceneTitle">The Bookshop</h2>
+          <p id="sceneDescription">A little shop full of forgotten stories.</p>
         </div>
+        <div class="weather" id="weather">🌧️ Rainy night</div>
+      </div>
 
-        <div class="board">
-            <button class="cell" data-index="0"></button>
-            <button class="cell" data-index="1"></button>
-            <button class="cell" data-index="2"></button>
-            <button class="cell" data-index="3"></button>
-            <button class="cell" data-index="4"></button>
-            <button class="cell" data-index="5"></button>
-            <button class="cell" data-index="6"></button>
-            <button class="cell" data-index="7"></button>
-            <button class="cell" data-index="8"></button>
-        </div>
+      <div class="scene scene-bookshop" id="scene">
+        <div class="scene-decoration decor-one">✦</div>
+        <div class="scene-decoration decor-two">☾</div>
+        <div id="hotspots"></div>
+        <div class="scene-hint">Tap the little things around you</div>
+      </div>
 
-        <div class="score">
-            <div>
-                <span>PLAYER X</span>
-                <strong id="scoreX">0</strong>
-            </div>
+      <div class="dialogue" id="dialogue">
+        <span class="dialogue-icon">✧</span>
+        <p id="dialogueText">Welcome, traveler. The shop is open tonight.</p>
+      </div>
+    </section>
 
-            <div>
-                <span>PLAYER O</span>
-                <strong id="scoreO">0</strong>
-            </div>
-        </div>
+    <section class="travel">
+      <p class="eyebrow">WHERE WOULD YOU LIKE TO GO?</p>
+      <div class="locations" id="locations">
+        <button class="location active" data-scene="bookshop">📚<span>Bookshop</span></button>
+        <button class="location" data-scene="street">🌧️<span>Old Street</span></button>
+        <button class="location" data-scene="cafe">☕<span>Little Café</span></button>
+        <button class="location" data-scene="garden">🌿<span>Secret Garden</span></button>
+      </div>
+    </section>
 
-        <button id="restart" class="restart-btn">
-            RESTART GAME
-        </button>
+    <section class="collection">
+      <div>
+        <p class="eyebrow">YOUR LITTLE COLLECTION</p>
+        <h3>Things you've found <span id="itemCount">0</span>/8</h3>
+      </div>
+      <div class="inventory" id="inventory">
+        <span class="empty-inventory">Your pockets are waiting for little treasures...</span>
+      </div>
+    </section>
 
-        <p class="footer">Designed for the brave.</p>
+    <footer>Made for quiet souls and wandering hearts ♡</footer>
+  </main>
 
-    </main>
+  <div class="modal hidden" id="journalModal">
+    <div class="journal-card">
+      <button class="close-button" id="closeJournal">×</button>
+      <p class="eyebrow">YOUR PERSONAL JOURNAL</p>
+      <h2>Midnight Memories</h2>
+      <p class="journal-intro">Every little discovery becomes a memory.</p>
+      <div id="journalEntries" class="journal-entries"></div>
+    </div>
+  </div>
 
-    <script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
