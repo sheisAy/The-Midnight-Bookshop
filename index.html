@@ -8,65 +8,99 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <main class="game-shell">
 
-  <main class="game">
     <header class="topbar">
       <div>
         <p class="eyebrow">A LITTLE WORLD AFTER DARK</p>
         <h1>✦ The Midnight Bookshop</h1>
-        <p class="location-name" id="locationName">The Old Street</p>
       </div>
-      <button id="journalBtn" class="journal-button">📖 Journal</button>
+      <button id="journalBtn" class="journal-btn">📖 Journal</button>
     </header>
 
-    <section class="quest-panel">
-      <div>
-        <span class="eyebrow">CURRENT QUEST</span>
-        <p id="questText">Explore the street and find the lost key.</p>
+    <section class="hud">
+      <div class="hud-card">
+        <span>📍 LOCATION</span>
+        <strong id="locationName">The Old Street</strong>
       </div>
-      <div class="quest-count" id="questCount">0 / 3</div>
-    </section>
-
-    <section class="game-frame">
-      <canvas id="gameCanvas" width="960" height="540">
-        Your browser does not support canvas.
-      </canvas>
-
-      <div class="interaction-hint" id="interactionHint">
-        Use WASD or arrow keys to explore
+      <div class="hud-card">
+        <span>🌙 TIME</span>
+        <strong id="clock">11:45 PM</strong>
+      </div>
+      <div class="hud-card">
+        <span>🎒 FOUND</span>
+        <strong id="itemCount">0 / 6</strong>
       </div>
     </section>
 
-    <section class="bottom-panel">
-      <div class="dialogue">
-        <div class="character-icon">🌙</div>
+    <section class="game-area">
+      <div class="game-frame">
+        <canvas id="gameCanvas" width="640" height="400">
+          Your browser does not support canvas.
+        </canvas>
+
+        <div class="interaction-hint" id="hint">
+          Explore the town. Something is waiting for you...
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="panel-card">
+          <h2>✦ Your Story</h2>
+          <p id="storyText">
+            It's almost midnight. The streets are quiet,
+            but the little bookshop is still awake.
+          </p>
+        </div>
+
+        <div class="panel-card">
+          <h2>🎒 Your Bag</h2>
+          <div id="inventory" class="inventory">
+            <span class="empty">Nothing found yet...</span>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>⌨️ Controls</h2>
+          <p>WASD / Arrow keys — Move</p>
+          <p>E / Space — Interact</p>
+          <p>Explore every corner!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="touch-controls">
+      <div class="dpad">
+        <button data-dir="up">▲</button>
         <div>
-          <p class="eyebrow">A LITTLE NOTE</p>
-          <p id="dialogueText">The rain has just stopped. Something is waiting for you tonight.</p>
+          <button data-dir="left">◀</button>
+          <button data-dir="down">▼</button>
+          <button data-dir="right">▶</button>
         </div>
       </div>
-
-      <div class="inventory">
-        <p class="eyebrow">YOUR INVENTORY</p>
-        <div id="inventoryItems" class="inventory-items">
-          <span class="empty">Your pockets are empty...</span>
-        </div>
-      </div>
+      <button id="interactBtn" class="interact-btn">✦ INTERACT</button>
     </section>
 
-    <section class="controls">
-      <span>↑ ↓ ← → / WASD : MOVE</span>
-      <span>SPACE : INTERACT</span>
-      <span>ESC : CLOSE JOURNAL</span>
-    </section>
+    <footer>
+      Made of moonlight, little stories and quiet dreams ✧
+    </footer>
   </main>
 
-  <div class="modal hidden" id="journalModal">
+  <div id="dialogue" class="dialogue hidden">
+    <div class="dialogue-box">
+      <p class="eyebrow" id="speaker">A STRANGER</p>
+      <p id="dialogueText"></p>
+      <button id="closeDialogue">Continue →</button>
+    </div>
+  </div>
+
+  <div id="journalModal" class="modal hidden">
     <div class="journal-card">
-      <button id="closeJournal" class="close-button">×</button>
-      <p class="eyebrow">YOUR PERSONAL JOURNAL</p>
-      <h2>Midnight Memories</h2>
-      <div id="journalEntries"></div>
+      <button id="closeJournal" class="close-btn">×</button>
+      <p class="eyebrow">YOUR LITTLE ADVENTURE</p>
+      <h2>Midnight Journal</h2>
+      <p id="journalText">Your story is just beginning...</p>
+      <div id="journalItems"></div>
     </div>
   </div>
 
