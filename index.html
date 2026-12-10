@@ -8,73 +8,65 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
   <main class="game">
     <header class="topbar">
       <div>
         <p class="eyebrow">A LITTLE WORLD AFTER DARK</p>
-        <h1>The Midnight Bookshop</h1>
+        <h1>✦ The Midnight Bookshop</h1>
+        <p class="location-name" id="locationName">The Old Street</p>
       </div>
-      <button id="journalBtn" class="journal-button">✦ Journal</button>
+      <button id="journalBtn" class="journal-button">📖 Journal</button>
     </header>
 
-    <section class="intro">
-      <span>☾</span>
-      <p>Take your time. There's no rush tonight.</p>
-    </section>
-
-    <section class="world">
-      <div class="scene-heading">
-        <div>
-          <p class="eyebrow" id="sceneNumber">LOCATION 01</p>
-          <h2 id="sceneTitle">The Bookshop</h2>
-          <p id="sceneDescription">A little shop full of forgotten stories.</p>
-        </div>
-        <div class="weather" id="weather">🌧️ Rainy night</div>
-      </div>
-
-      <div class="scene scene-bookshop" id="scene">
-        <div class="scene-decoration decor-one">✦</div>
-        <div class="scene-decoration decor-two">☾</div>
-        <div id="hotspots"></div>
-        <div class="scene-hint">Tap the little things around you</div>
-      </div>
-
-      <div class="dialogue" id="dialogue">
-        <span class="dialogue-icon">✧</span>
-        <p id="dialogueText">Welcome, traveler. The shop is open tonight.</p>
-      </div>
-    </section>
-
-    <section class="travel">
-      <p class="eyebrow">WHERE WOULD YOU LIKE TO GO?</p>
-      <div class="locations" id="locations">
-        <button class="location active" data-scene="bookshop">📚<span>Bookshop</span></button>
-        <button class="location" data-scene="street">🌧️<span>Old Street</span></button>
-        <button class="location" data-scene="cafe">☕<span>Little Café</span></button>
-        <button class="location" data-scene="garden">🌿<span>Secret Garden</span></button>
-      </div>
-    </section>
-
-    <section class="collection">
+    <section class="quest-panel">
       <div>
-        <p class="eyebrow">YOUR LITTLE COLLECTION</p>
-        <h3>Things you've found <span id="itemCount">0</span>/8</h3>
+        <span class="eyebrow">CURRENT QUEST</span>
+        <p id="questText">Explore the street and find the lost key.</p>
       </div>
-      <div class="inventory" id="inventory">
-        <span class="empty-inventory">Your pockets are waiting for little treasures...</span>
+      <div class="quest-count" id="questCount">0 / 3</div>
+    </section>
+
+    <section class="game-frame">
+      <canvas id="gameCanvas" width="960" height="540">
+        Your browser does not support canvas.
+      </canvas>
+
+      <div class="interaction-hint" id="interactionHint">
+        Use WASD or arrow keys to explore
       </div>
     </section>
 
-    <footer>Made for quiet souls and wandering hearts ♡</footer>
+    <section class="bottom-panel">
+      <div class="dialogue">
+        <div class="character-icon">🌙</div>
+        <div>
+          <p class="eyebrow">A LITTLE NOTE</p>
+          <p id="dialogueText">The rain has just stopped. Something is waiting for you tonight.</p>
+        </div>
+      </div>
+
+      <div class="inventory">
+        <p class="eyebrow">YOUR INVENTORY</p>
+        <div id="inventoryItems" class="inventory-items">
+          <span class="empty">Your pockets are empty...</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <span>↑ ↓ ← → / WASD : MOVE</span>
+      <span>SPACE : INTERACT</span>
+      <span>ESC : CLOSE JOURNAL</span>
+    </section>
   </main>
 
   <div class="modal hidden" id="journalModal">
     <div class="journal-card">
-      <button class="close-button" id="closeJournal">×</button>
+      <button id="closeJournal" class="close-button">×</button>
       <p class="eyebrow">YOUR PERSONAL JOURNAL</p>
       <h2>Midnight Memories</h2>
-      <p class="journal-intro">Every little discovery becomes a memory.</p>
-      <div id="journalEntries" class="journal-entries"></div>
+      <div id="journalEntries"></div>
     </div>
   </div>
 
