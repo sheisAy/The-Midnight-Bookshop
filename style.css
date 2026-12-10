@@ -1,409 +1,83 @@
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Midnight Bookshop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">A LITTLE WORLD AFTER DARK</p>
+        <h1>The Midnight Bookshop</h1>
+      </div>
+      <button id="journalBtn" class="journal-button">✦ Journal</button>
+    </header>
 
-:root {
-  --cream: #f3eadb;
-  --paper: #e8dcc8;
-  --brown: #4b342b;
-  --muted: #9a8170;
-  --gold: #c69b5c;
-  --dark: #211a19;
-}
+    <section class="intro">
+      <span>☾</span>
+      <p>Take your time. There's no rush tonight.</p>
+    </section>
 
-* {
-  box-sizing: border-box;
-}
+    <section class="world">
+      <div class="scene-heading">
+        <div>
+          <p class="eyebrow" id="sceneNumber">LOCATION 01</p>
+          <h2 id="sceneTitle">The Bookshop</h2>
+          <p id="sceneDescription">A little shop full of forgotten stories.</p>
+        </div>
+        <div class="weather" id="weather">🌧️ Rainy night</div>
+      </div>
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at top, #59453a 0%, transparent 55%),
-    #211a19;
-  color: var(--cream);
-  font-family: 'DM Sans', sans-serif;
-}
+      <div class="scene scene-bookshop" id="scene">
+        <div class="scene-decoration decor-one">✦</div>
+        <div class="scene-decoration decor-two">☾</div>
+        <div id="hotspots"></div>
+        <div class="scene-hint">Tap the little things around you</div>
+      </div>
 
-button {
-  font: inherit;
-}
+      <div class="dialogue" id="dialogue">
+        <span class="dialogue-icon">✧</span>
+        <p id="dialogueText">Welcome, traveler. The shop is open tonight.</p>
+      </div>
+    </section>
 
-.game {
-  width: min(100% - 32px, 1050px);
-  margin: 0 auto;
-  padding: 38px 0 28px;
-}
+    <section class="travel">
+      <p class="eyebrow">WHERE WOULD YOU LIKE TO GO?</p>
+      <div class="locations" id="locations">
+        <button class="location active" data-scene="bookshop">📚<span>Bookshop</span></button>
+        <button class="location" data-scene="street">🌧️<span>Old Street</span></button>
+        <button class="location" data-scene="cafe">☕<span>Little Café</span></button>
+        <button class="location" data-scene="garden">🌿<span>Secret Garden</span></button>
+      </div>
+    </section>
 
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 28px;
-}
+    <section class="collection">
+      <div>
+        <p class="eyebrow">YOUR LITTLE COLLECTION</p>
+        <h3>Things you've found <span id="itemCount">0</span>/8</h3>
+      </div>
+      <div class="inventory" id="inventory">
+        <span class="empty-inventory">Your pockets are waiting for little treasures...</span>
+      </div>
+    </section>
 
-.eyebrow {
-  color: var(--gold);
-  font-size: 11px;
-  letter-spacing: 3px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
+    <footer>Made for quiet souls and wandering hearts ♡</footer>
+  </main>
 
-h1, h2, h3 {
-  font-family: 'Playfair Display', Georgia, serif;
-}
+  <div class="modal hidden" id="journalModal">
+    <div class="journal-card">
+      <button class="close-button" id="closeJournal">×</button>
+      <p class="eyebrow">YOUR PERSONAL JOURNAL</p>
+      <h2>Midnight Memories</h2>
+      <p class="journal-intro">Every little discovery becomes a memory.</p>
+      <div id="journalEntries" class="journal-entries"></div>
+    </div>
+  </div>
 
-h1 {
-  font-size: clamp(32px, 6vw, 52px);
-  margin: 8px 0;
-  font-weight: 600;
-}
-
-.journal-button,
-.location {
-  border: 1px solid #80634d;
-  background: #382a25;
-  color: var(--cream);
-  border-radius: 30px;
-  padding: 11px 18px;
-  cursor: pointer;
-  transition: .2s ease;
-}
-
-.journal-button:hover,
-.location:hover {
-  background: #654a3b;
-  transform: translateY(-2px);
-}
-
-.intro {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: #d3bda5;
-  margin: 20px 0 30px;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 18px;
-}
-
-.intro span {
-  color: var(--gold);
-  font-size: 28px;
-}
-
-.world {
-  background: #30231f;
-  border: 1px solid #5b4538;
-  border-radius: 22px;
-  padding: 24px;
-  box-shadow: 0 18px 55px #0005;
-}
-
-.scene-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.scene-heading h2 {
-  font-size: 30px;
-  margin: 8px 0;
-}
-
-.scene-heading p:not(.eyebrow) {
-  color: #c9b5a2;
-  margin-bottom: 0;
-}
-
-.weather {
-  color: #d6b98e;
-  white-space: nowrap;
-  font-size: 14px;
-}
-
-.scene {
-  position: relative;
-  min-height: 350px;
-  overflow: hidden;
-  border-radius: 17px;
-  border: 1px solid #8a674e;
-  isolation: isolate;
-  background:
-    linear-gradient(180deg, #242b3d 0%, #51404a 58%, #30251f 100%);
-}
-
-.scene::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: .8;
-  background:
-    radial-gradient(circle at 50% 20%, #f5d69c55 0 3%, transparent 4%),
-    linear-gradient(90deg, transparent 10%, #1c191b88 10% 18%, transparent 18% 82%, #1c191b88 82% 90%, transparent 90%);
-}
-
-.scene-bookshop {
-  background:
-    radial-gradient(ellipse at 50% 100%, #a66d3c66, transparent 55%),
-    linear-gradient(180deg, #263044, #624333 75%, #34241e);
-}
-
-.scene-street {
-  background:
-    radial-gradient(ellipse at 50% 100%, #9c9b9b44, transparent 55%),
-    linear-gradient(180deg, #202b3c, #39434c 65%, #242b31);
-}
-
-.scene-cafe {
-  background:
-    radial-gradient(circle at 50% 35%, #e8b56b55, transparent 28%),
-    linear-gradient(180deg, #302535, #76513a 75%, #35251f);
-}
-
-.scene-garden {
-  background:
-    radial-gradient(circle at 70% 20%, #d7d0ad44, transparent 20%),
-    linear-gradient(180deg, #1d2c32, #34483a 70%, #1c2922);
-}
-
-.scene-decoration {
-  position: absolute;
-  color: #f5d79b;
-  opacity: .7;
-  pointer-events: none;
-}
-
-.decor-one {
-  top: 28px;
-  left: 12%;
-  font-size: 25px;
-}
-
-.decor-two {
-  top: 25px;
-  right: 13%;
-  font-size: 30px;
-}
-
-#hotspots {
-  position: absolute;
-  inset: 0;
-}
-
-.hotspot {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: 1px solid #f1d39b;
-  background: #30231fdd;
-  color: white;
-  font-size: 28px;
-  cursor: pointer;
-  box-shadow: 0 0 22px #e8b66b55;
-  transition: .2s ease;
-}
-
-.hotspot:hover {
-  transform: translate(-50%, -50%) scale(1.15);
-  background: #70513c;
-}
-
-.scene-hint {
-  position: absolute;
-  bottom: 17px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: #f4e3cb;
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-shadow: 0 2px 6px #000;
-  pointer-events: none;
-}
-
-.dialogue {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  background: #423129;
-  border-left: 3px solid var(--gold);
-  padding: 14px 17px;
-  margin-top: 18px;
-  border-radius: 5px 12px 12px 5px;
-  color: #e6d3bd;
-  line-height: 1.6;
-}
-
-.dialogue p {
-  margin: 0;
-}
-
-.dialogue-icon {
-  color: var(--gold);
-  font-size: 20px;
-}
-
-.travel,
-.collection {
-  margin-top: 30px;
-}
-
-.locations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 15px;
-}
-
-.location {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.location.active {
-  background: var(--gold);
-  color: #241a16;
-  border-color: var(--gold);
-  font-weight: 700;
-}
-
-.collection {
-  background: #30231f;
-  border: 1px solid #5b4538;
-  border-radius: 18px;
-  padding: 20px;
-}
-
-.collection h3 {
-  font-size: 22px;
-  margin: 8px 0 15px;
-}
-
-#itemCount {
-  color: var(--gold);
-}
-
-.inventory {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.empty-inventory {
-  color: #a99380;
-  font-size: 14px;
-}
-
-.inventory-item {
-  background: #4a382e;
-  border: 1px solid #80634d;
-  border-radius: 20px;
-  padding: 9px 13px;
-  color: #f1dfc8;
-  font-size: 13px;
-}
-
-footer {
-  text-align: center;
-  color: #a99380;
-  font-family: 'Playfair Display', Georgia, serif;
-  padding: 28px 0 10px;
-}
-
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: #100d0dcc;
-}
-
-.modal.hidden {
-  display: none;
-}
-
-.journal-card {
-  position: relative;
-  width: min(100%, 520px);
-  max-height: 80vh;
-  overflow-y: auto;
-  padding: 30px;
-  border: 1px solid #92704e;
-  border-radius: 18px;
-  background: #30231f;
-  box-shadow: 0 20px 70px #0009;
-}
-
-.journal-card h2 {
-  font-size: 30px;
-  margin: 8px 0;
-}
-
-.journal-intro {
-  color: #c9b5a2;
-}
-
-.close-button {
-  position: absolute;
-  top: 12px;
-  right: 15px;
-  border: 0;
-  background: transparent;
-  color: var(--cream);
-  font-size: 28px;
-  cursor: pointer;
-}
-
-.journal-entry {
-  border-top: 1px solid #604b3d;
-  padding: 14px 0;
-  color: #f1dfc8;
-  line-height: 1.6;
-}
-
-.journal-entry p {
-  color: #c9b5a2;
-  margin-bottom: 0;
-}
-
-@media (max-width: 600px) {
-  .game {
-    width: min(100% - 22px, 1050px);
-    padding-top: 24px;
-  }
-
-  .topbar {
-    align-items: flex-start;
-  }
-
-  .journal-button {
-    padding: 9px 12px;
-    font-size: 13px;
-  }
-
-  .world {
-    padding: 14px;
-  }
-
-  .scene {
-    min-height: 290px;
-  }
-
-  .scene-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .weather {
-    white-space: normal;
-  }
-}
+  <script src="script.js"></script>
+</body>
+</html>
