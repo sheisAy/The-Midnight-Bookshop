@@ -1,240 +1,409 @@
 
-const scenes = {
-  bookshop: {
-    title: "The Bookshop",
-    number: "LOCATION 01",
-    description: "A little shop full of forgotten stories.",
-    weather: "🕯️ Warm and quiet",
-    className: "scene-bookshop",
-    objects: [
-      {
-        id: "book",
-        emoji: "📖",
-        name: "Old Book",
-        x: 25, y: 58,
-        message: "You found an old book. Someone wrote a little note inside: 'The best stories are the ones we live.'"
-      },
-      {
-        id: "key",
-        emoji: "🗝️",
-        name: "Golden Key",
-        x: 76, y: 43,
-        message: "A tiny golden key! I wonder which door it belongs to..."
-      }
-    ]
-  },
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
-  street: {
-    title: "The Old Street",
-    number: "LOCATION 02",
-    description: "Rain falls softly on the empty streets.",
-    weather: "🌧️ Rainy night",
-    className: "scene-street",
-    objects: [
-      {
-        id: "umbrella",
-        emoji: "☂️",
-        name: "Lost Umbrella",
-        x: 25, y: 62,
-        message: "A forgotten umbrella. Perhaps someone will come back for it."
-      },
-      {
-        id: "letter",
-        emoji: "💌",
-        name: "Little Letter",
-        x: 75, y: 53,
-        message: "A letter addressed to nobody in particular. It says: 'I hope you find your way home.'"
-      }
-    ]
-  },
-
-  cafe: {
-    title: "The Little Café",
-    number: "LOCATION 03",
-    description: "Coffee, old jazz and warm little lights.",
-    weather: "☕ Cozy evening",
-    className: "scene-cafe",
-    objects: [
-      {
-        id: "coffee",
-        emoji: "☕",
-        name: "Warm Coffee",
-        x: 27, y: 59,
-        message: "A cup of coffee, still warm. The perfect companion for a long night."
-      },
-      {
-        id: "vinyl",
-        emoji: "🎵",
-        name: "Old Record",
-        x: 75, y: 58,
-        message: "An old jazz record. Its label reads: 'For rainy evenings.'"
-      }
-    ]
-  },
-
-  garden: {
-    title: "The Secret Garden",
-    number: "LOCATION 04",
-    description: "A quiet garden hidden behind the old shop.",
-    weather: "🌙 Moonlit night",
-    className: "scene-garden",
-    objects: [
-      {
-        id: "flower",
-        emoji: "🌷",
-        name: "Moonflower",
-        x: 25, y: 62,
-        message: "A little flower that opens under the moonlight. How lovely."
-      },
-      {
-        id: "star",
-        emoji: "⭐",
-        name: "Fallen Star",
-        x: 75, y: 42,
-        message: "You found a tiny glowing star. Make a wish!"
-      }
-    ]
-  }
-};
-
-const scene = document.getElementById("scene");
-const hotspots = document.getElementById("hotspots");
-const sceneTitle = document.getElementById("sceneTitle");
-const sceneNumber = document.getElementById("sceneNumber");
-const sceneDescription = document.getElementById("sceneDescription");
-const weather = document.getElementById("weather");
-const dialogueText = document.getElementById("dialogueText");
-const inventory = document.getElementById("inventory");
-const itemCount = document.getElementById("itemCount");
-
-const journalModal = document.getElementById("journalModal");
-const journalEntries = document.getElementById("journalEntries");
-
-let currentScene = "bookshop";
-let foundItems = [];
-
-try {
-  const saved = JSON.parse(localStorage.getItem("midnightFoundItems") || "[]");
-  if (Array.isArray(saved)) foundItems = saved;
-} catch {
-  foundItems = [];
+:root {
+  --cream: #f3eadb;
+  --paper: #e8dcc8;
+  --brown: #4b342b;
+  --muted: #9a8170;
+  --gold: #c69b5c;
+  --dark: #211a19;
 }
 
-function showMessage(message) {
-  dialogueText.textContent = message;
+* {
+  box-sizing: border-box;
 }
 
-function renderInventory() {
-  const allObjects = Object.values(scenes).flatMap(s => s.objects);
-  const collected = allObjects.filter(item => foundItems.includes(item.id));
-
-  itemCount.textContent = collected.length;
-
-  if (collected.length === 0) {
-    inventory.innerHTML =
-      '<span class="empty-inventory">Your pockets are waiting for little treasures...</span>';
-    return;
-  }
-
-  inventory.innerHTML = collected.map(item =>
-    `<span class="inventory-item">${item.emoji} ${item.name}</span>`
-  ).join("");
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #59453a 0%, transparent 55%),
+    #211a19;
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
 }
 
-function collectItem(item) {
-  if (foundItems.includes(item.id)) {
-    showMessage("You've already discovered this little treasure. ✨");
-    return;
-  }
-
-  foundItems.push(item.id);
-
-  try {
-    localStorage.setItem("midnightFoundItems", JSON.stringify(foundItems));
-  } catch {
-    // The game still works if browser storage is unavailable.
-  }
-
-  showMessage(item.message);
-  renderInventory();
+button {
+  font: inherit;
 }
 
-function enterScene(sceneId) {
-  const data = scenes[sceneId];
-  if (!data) return;
-
-  currentScene = sceneId;
-
-  scene.className = "scene " + data.className;
-  sceneTitle.textContent = data.title;
-  sceneNumber.textContent = data.number;
-  sceneDescription.textContent = data.description;
-  weather.textContent = data.weather;
-
-  hotspots.innerHTML = "";
-
-  data.objects.forEach(item => {
-    const button = document.createElement("button");
-
-    button.className = "hotspot";
-    button.textContent = item.emoji;
-    button.style.left = item.x + "%";
-    button.style.top = item.y + "%";
-    button.setAttribute("aria-label", item.name);
-    button.title = item.name;
-
-    if (foundItems.includes(item.id)) {
-      button.style.opacity = "0.55";
-    }
-
-    button.addEventListener("click", () => collectItem(item));
-    hotspots.appendChild(button);
-  });
-
-  document.querySelectorAll(".location").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.scene === sceneId
-    );
-  });
-
-  showMessage(data.title + " welcomes you. Take a look around...");
+.game {
+  width: min(100% - 32px, 1050px);
+  margin: 0 auto;
+  padding: 38px 0 28px;
 }
 
-document.querySelectorAll(".location").forEach(button => {
-  button.addEventListener("click", () => {
-    enterScene(button.dataset.scene);
-  });
-});
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
 
-document.getElementById("journalBtn").addEventListener("click", () => {
-  const allObjects = Object.values(scenes).flatMap(s => s.objects);
-  const collected = allObjects.filter(item => foundItems.includes(item.id));
+.eyebrow {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
 
-  if (collected.length === 0) {
-    journalEntries.innerHTML =
-      '<p class="journal-entry">Your adventure is just beginning. Go explore!</p>';
-  } else {
-    journalEntries.innerHTML = collected.map(item =>
-      `<div class="journal-entry">
-        <strong>${item.emoji} ${item.name}</strong>
-        <p>${item.message}</p>
-      </div>`
-    ).join("");
+h1, h2, h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+h1 {
+  font-size: clamp(32px, 6vw, 52px);
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.journal-button,
+.location {
+  border: 1px solid #80634d;
+  background: #382a25;
+  color: var(--cream);
+  border-radius: 30px;
+  padding: 11px 18px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.journal-button:hover,
+.location:hover {
+  background: #654a3b;
+  transform: translateY(-2px);
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #d3bda5;
+  margin: 20px 0 30px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+}
+
+.intro span {
+  color: var(--gold);
+  font-size: 28px;
+}
+
+.world {
+  background: #30231f;
+  border: 1px solid #5b4538;
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 18px 55px #0005;
+}
+
+.scene-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.scene-heading h2 {
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.scene-heading p:not(.eyebrow) {
+  color: #c9b5a2;
+  margin-bottom: 0;
+}
+
+.weather {
+  color: #d6b98e;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.scene {
+  position: relative;
+  min-height: 350px;
+  overflow: hidden;
+  border-radius: 17px;
+  border: 1px solid #8a674e;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, #242b3d 0%, #51404a 58%, #30251f 100%);
+}
+
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .8;
+  background:
+    radial-gradient(circle at 50% 20%, #f5d69c55 0 3%, transparent 4%),
+    linear-gradient(90deg, transparent 10%, #1c191b88 10% 18%, transparent 18% 82%, #1c191b88 82% 90%, transparent 90%);
+}
+
+.scene-bookshop {
+  background:
+    radial-gradient(ellipse at 50% 100%, #a66d3c66, transparent 55%),
+    linear-gradient(180deg, #263044, #624333 75%, #34241e);
+}
+
+.scene-street {
+  background:
+    radial-gradient(ellipse at 50% 100%, #9c9b9b44, transparent 55%),
+    linear-gradient(180deg, #202b3c, #39434c 65%, #242b31);
+}
+
+.scene-cafe {
+  background:
+    radial-gradient(circle at 50% 35%, #e8b56b55, transparent 28%),
+    linear-gradient(180deg, #302535, #76513a 75%, #35251f);
+}
+
+.scene-garden {
+  background:
+    radial-gradient(circle at 70% 20%, #d7d0ad44, transparent 20%),
+    linear-gradient(180deg, #1d2c32, #34483a 70%, #1c2922);
+}
+
+.scene-decoration {
+  position: absolute;
+  color: #f5d79b;
+  opacity: .7;
+  pointer-events: none;
+}
+
+.decor-one {
+  top: 28px;
+  left: 12%;
+  font-size: 25px;
+}
+
+.decor-two {
+  top: 25px;
+  right: 13%;
+  font-size: 30px;
+}
+
+#hotspots {
+  position: absolute;
+  inset: 0;
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1px solid #f1d39b;
+  background: #30231fdd;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 0 22px #e8b66b55;
+  transition: .2s ease;
+}
+
+.hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.15);
+  background: #70513c;
+}
+
+.scene-hint {
+  position: absolute;
+  bottom: 17px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #f4e3cb;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 6px #000;
+  pointer-events: none;
+}
+
+.dialogue {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #423129;
+  border-left: 3px solid var(--gold);
+  padding: 14px 17px;
+  margin-top: 18px;
+  border-radius: 5px 12px 12px 5px;
+  color: #e6d3bd;
+  line-height: 1.6;
+}
+
+.dialogue p {
+  margin: 0;
+}
+
+.dialogue-icon {
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.travel,
+.collection {
+  margin-top: 30px;
+}
+
+.locations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.location.active {
+  background: var(--gold);
+  color: #241a16;
+  border-color: var(--gold);
+  font-weight: 700;
+}
+
+.collection {
+  background: #30231f;
+  border: 1px solid #5b4538;
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.collection h3 {
+  font-size: 22px;
+  margin: 8px 0 15px;
+}
+
+#itemCount {
+  color: var(--gold);
+}
+
+.inventory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.empty-inventory {
+  color: #a99380;
+  font-size: 14px;
+}
+
+.inventory-item {
+  background: #4a382e;
+  border: 1px solid #80634d;
+  border-radius: 20px;
+  padding: 9px 13px;
+  color: #f1dfc8;
+  font-size: 13px;
+}
+
+footer {
+  text-align: center;
+  color: #a99380;
+  font-family: 'Playfair Display', Georgia, serif;
+  padding: 28px 0 10px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #100d0dcc;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.journal-card {
+  position: relative;
+  width: min(100%, 520px);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid #92704e;
+  border-radius: 18px;
+  background: #30231f;
+  box-shadow: 0 20px 70px #0009;
+}
+
+.journal-card h2 {
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.journal-intro {
+  color: #c9b5a2;
+}
+
+.close-button {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.journal-entry {
+  border-top: 1px solid #604b3d;
+  padding: 14px 0;
+  color: #f1dfc8;
+  line-height: 1.6;
+}
+
+.journal-entry p {
+  color: #c9b5a2;
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .game {
+    width: min(100% - 22px, 1050px);
+    padding-top: 24px;
   }
 
-  journalModal.classList.remove("hidden");
-});
-
-document.getElementById("closeJournal").addEventListener("click", () => {
-  journalModal.classList.add("hidden");
-});
-
-journalModal.addEventListener("click", event => {
-  if (event.target === journalModal) {
-    journalModal.classList.add("hidden");
+  .topbar {
+    align-items: flex-start;
   }
-});
 
-renderInventory();
-enterScene("bookshop");
+  .journal-button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .world {
+    padding: 14px;
+  }
+
+  .scene {
+    min-height: 290px;
+  }
+
+  .scene-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .weather {
+    white-space: normal;
+  }
+}
