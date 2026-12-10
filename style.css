@@ -5,9 +5,8 @@
   --gold: #d7ad72;
   --cream: #f0dfc4;
   --muted: #b7a18b;
-  --dark: #17121c;
-  --panel: #211a26;
-  --border: rgba(215, 173, 114, .35);
+  --panel: #281f2b;
+  --border: rgba(215,173,114,.3);
 }
 
 * {
@@ -18,20 +17,19 @@
 
 body {
   min-height: 100vh;
-  padding: 30px 16px;
+  padding: 25px 14px;
   color: var(--cream);
-  background:
-    radial-gradient(ellipse at 50% 0%, #443047, #1c1824 55%, #100e13);
+  background: radial-gradient(ellipse at top, #48334b, #1d1824 60%, #100e14);
   font-family: 'DM Sans', sans-serif;
 }
 
 button {
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.game {
-  width: 100%;
+.game-shell {
   max-width: 1150px;
   margin: auto;
 }
@@ -40,7 +38,7 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: 15px;
   margin-bottom: 22px;
 }
 
@@ -50,147 +48,128 @@ h1, h2 {
 }
 
 h1 {
-  font-size: clamp(29px, 5vw, 46px);
-  letter-spacing: 1px;
+  font-size: clamp(29px, 5vw, 44px);
 }
 
-.location-name {
-  color: var(--muted);
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 19px;
-  margin-top: 3px;
+h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
 }
 
 .eyebrow {
   color: var(--gold);
   font-size: 10px;
-  letter-spacing: 2.5px;
+  letter-spacing: 2px;
   margin-bottom: 7px;
 }
 
-.journal-button {
-  background: #302333;
+.journal-btn {
+  padding: 12px 17px;
   color: var(--cream);
+  background: #382a3d;
   border: 1px solid var(--border);
-  padding: 12px 19px;
   border-radius: 4px;
-  transition: .2s;
 }
 
-.journal-button:hover {
-  background: #604333;
-}
-
-.quest-panel {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  padding: 17px 22px;
+.hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
   margin-bottom: 15px;
-  background: linear-gradient(110deg, #332536, #241d26);
+}
+
+.hud-card, .panel-card {
+  background: rgba(43,32,46,.95);
   border: 1px solid var(--border);
   border-radius: 5px;
+  padding: 14px;
 }
 
-.quest-panel p {
-  color: var(--cream);
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 20px;
-}
-
-.quest-count {
+.hud-card span {
+  display: block;
   color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.hud-card strong {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 23px;
-  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.game-area {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(210px, .8fr);
+  gap: 15px;
 }
 
 .game-frame {
   position: relative;
-  padding: 9px;
-  background: #211923;
+  padding: 8px;
+  background: #251d2b;
   border: 1px solid var(--border);
   border-radius: 5px;
-  box-shadow: 0 15px 50px rgba(0,0,0,.4);
+  min-width: 0;
 }
 
 #gameCanvas {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
-  background: #191923;
+  aspect-ratio: 16 / 10;
+  background: #171923;
   image-rendering: pixelated;
-  border: 1px solid rgba(255,255,255,.08);
+  touch-action: none;
 }
 
 .interaction-hint {
   position: absolute;
-  bottom: 20px;
+  bottom: 17px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 9px 16px;
-  color: var(--cream);
-  background: rgba(20,15,22,.85);
+  background: rgba(18,14,21,.88);
   border: 1px solid var(--border);
   border-radius: 30px;
-  font-size: 11px;
+  padding: 9px 13px;
+  font-size: 10px;
+  color: var(--cream);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
 }
 
-.bottom-panel {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 15px;
-  margin-top: 16px;
-}
-
-.dialogue, .inventory {
-  padding: 20px;
-  background: rgba(42,32,43,.9);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-}
-
-.dialogue {
+.side-panel {
   display: flex;
-  gap: 15px;
-  align-items: center;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.character-icon {
-  display: grid;
-  place-items: center;
-  min-width: 48px;
-  height: 48px;
-  font-size: 27px;
-  background: #3a2a3c;
-  border: 1px solid var(--border);
-  border-radius: 50%;
+.panel-card {
+  flex: 1;
 }
 
-#dialogueText {
+.panel-card p {
   color: var(--muted);
   font-family: 'Cormorant Garamond', serif;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.5;
+  margin-bottom: 5px;
 }
 
-.inventory-items {
+.inventory {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 
 .inventory-item {
-  padding: 8px 11px;
-  background: #392b3b;
+  background: #403044;
   border: 1px solid var(--border);
+  padding: 7px 9px;
+  font-size: 11px;
   border-radius: 4px;
-  font-size: 12px;
 }
 
 .empty {
@@ -198,21 +177,62 @@ h1 {
   font-size: 12px;
 }
 
-.controls {
+.touch-controls {
   display: flex;
+  align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding: 22px 10px;
-  color: #a995a1;
-  font-size: 10px;
+  gap: 45px;
+  padding: 25px 10px;
+}
+
+.dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.dpad > div {
+  display: flex;
+  gap: 5px;
+}
+
+.dpad button, .interact-btn {
+  width: 48px;
+  height: 45px;
+  color: var(--cream);
+  background: #382b3e;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 17px;
+  touch-action: none;
+  user-select: none;
+}
+
+.dpad button:active, .interact-btn:active {
+  background: #80604c;
+  transform: scale(.94);
+}
+
+.interact-btn {
+  width: auto;
+  padding: 0 20px;
+  font-size: 11px;
   letter-spacing: 1px;
 }
 
-.modal {
+footer {
+  padding: 15px 0;
+  color: #a995a1;
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+
+.dialogue, .modal {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 20;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -221,72 +241,93 @@ h1 {
   backdrop-filter: blur(7px);
 }
 
-.modal.hidden {
-  display: none;
+.hidden {
+  display: none !important;
 }
 
-.journal-card {
+.dialogue-box, .journal-card {
   position: relative;
   width: 100%;
-  max-width: 500px;
-  max-height: 80vh;
-  overflow-y: auto;
-  padding: 35px;
-  background: #29202b;
+  max-width: 480px;
+  padding: 30px;
+  background: #2b2130;
   border: 1px solid var(--gold);
-  box-shadow: 0 20px 70px #0008;
+  border-radius: 5px;
 }
 
-.journal-card h2 {
-  font-size: 36px;
+.dialogue-box > p:nth-child(2), #journalText {
+  color: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 21px;
+  line-height: 1.6;
   margin-bottom: 20px;
 }
 
-.close-button {
+#closeDialogue {
+  padding: 10px 17px;
+  color: var(--cream);
+  background: #50394c;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.journal-card {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.journal-card h2 {
+  font-size: 34px;
+}
+
+.close-btn {
   position: absolute;
-  top: 12px;
-  right: 17px;
+  top: 10px;
+  right: 15px;
   color: var(--cream);
   background: none;
-  border: none;
+  border: 0;
   font-size: 27px;
 }
 
-.journal-entry {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
-  line-height: 1.6;
+#journalItems {
   color: var(--muted);
+  line-height: 2;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 720px) {
   body {
-    padding: 18px 10px;
+    padding: 17px 9px;
   }
 
-  .topbar {
-    align-items: flex-start;
-  }
-
-  .bottom-panel {
+  .game-area {
     grid-template-columns: 1fr;
   }
 
-  .quest-panel {
-    padding: 14px;
+  .side-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
-  .quest-panel p {
-    font-size: 17px;
+  .side-panel .panel-card:first-child {
+    grid-column: span 2;
   }
 
-  .interaction-hint {
-    bottom: 15px;
-    font-size: 9px;
+  .hud-card {
+    padding: 10px 7px;
   }
 
-  .controls {
-    gap: 12px;
-    font-size: 9px;
+  .hud-card strong {
+    font-size: 16px;
+  }
+
+  .touch-controls {
+    gap: 30px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .touch-controls {
+    opacity: .8;
   }
 }
